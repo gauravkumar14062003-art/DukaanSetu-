@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<title>DukaanSetu</title>
+<style>
+:root{--green:#14532d;--green2:#166534;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756c;--line:#e1e9e2;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:var(--green);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:3}
+.brand{font-size:21px;font-weight:800}.sub{font-size:12px;opacity:.85;margin-top:3px}
+main{max-width:760px;margin:auto;padding:14px 12px 88px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:4}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;padding:5px 8px;display:flex;flex-direction:column;gap:3px;align-items:center}
+nav button.active{color:var(--green);font-weight:800}.ico{font-size:19px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:18px;margin:8px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.metric{font-size:22px;font-weight:800;margin-top:5px}.muted{color:var(--muted);font-size:12px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select{width:100%;border:1px solid #cfdacf;border-radius:10px;padding:12px;font:inherit;background:#fff;min-height:44px}
+button.primary{background:var(--green2);color:white;border:0;border-radius:11px;padding:12px 15px;font:700 14px system-ui;width:100%;margin-top:12px}
+button.secondary{background:#edf5ee;color:var(--green);border:1px solid #cfe1d1;border-radius:9px;padding:9px 11px;font-weight:700}
+button.danger{background:#fff1f0;color:var(--red);border:1px solid #f4cfcb;border-radius:9px;padding:8px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.item strong{display:block}.pill{font-size:11px;border-radius:20px;background:#edf5ee;color:var(--green);padding:4px 8px}
+.total{font-size:24px;font-weight:850;text-align:right}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.smallbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:6px 10px;font-weight:700}
+.notice{background:#fff8e6;border:1px solid #f4dfaa;border-radius:10px;padding:10px;font-size:12px;margin:10px 0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">🛒 DukaanSetu</div><div class="sub">आपकी दुकान का आसान हिसाब</div></header>
+<main>
+<section id="home" class="panel active">
+<h2>आज की दुकान</h2>
+<div class="grid">
+<div class="card"><div class="muted">आज की बिक्री</div><div class="metric" id="todaySale">₹0</div></div>
+<div class="card"><div class="muted">आज के बिल</div><div class="metric" id="todayBills">0</div></div>
+<div class="card"><div class="muted">कुल सामान</div><div class="metric" id="productCount">0</div></div>
+<div class="card"><div class="muted">कम स्टॉक</div><div class="metric" id="lowStock">0</div></div>
+</div>
+<div class="card"><strong>जल्दी काम करें</strong><div class="row"><button class="secondary" onclick="show('billing')">＋ नया बिल</button><button class="secondary" onclick="show('products')">＋ सामान जोड़ें</button></div></div>
+<div id="lowList"></div>
+<div class="notice">ध्यान दें: यह शुरुआती परीक्षण संस्करण है। आपका डेटा इसी फोन/ब्राउज़र में सेव होता है। ऐप का डेटा मिटाने या ब्राउज़र बदलने पर डेटा खो सकता है।</div>
+</section>
+
+<section id="products" class="panel">
+<h2>सामान / स्टॉक</h2>
+<div class="card">
+<strong>नया सामान जोड़ें</strong>
+<label>सामान का नाम</label><input id="pname" placeholder="जैसे: आटा 5 किलो">
+<div class="row"><div><label>खरीद कीमत (₹)</label><input id="pcost" type="number" min="0" placeholder="200"></div><div><label>बिक्री कीमत (₹)</label><input id="pprice" type="number" min="0" placeholder="230"></div></div>
+<div class="row"><div><label>मौजूदा मात्रा</label><input id="pqty" type="number" min="0" placeholder="10"></div><div><label>कम स्टॉक सीमा</label><input id="pmin" type="number" min="0" value="3"></div></div>
+<button class="primary" onclick="addProduct()">सामान सेव करें</button>
+</div>
+<div class="card"><strong>आपकी सामान सूची</strong><div id="productList"></div></div>
+</section>
+
+<section id="billing" class="panel">
+<h2>नया बिल</h2>
+<div class="card">
+<label>सामान चुनें</label><select id="billProduct"></select>
+<div class="row"><div><label>मात्रा</label><input id="billQty" type="number" min="1" value="1"></div><div style="align-self:end"><button class="secondary" style="width:100%;margin-bottom:1px" onclick="addToCart()">बिल में जोड़ें</button></div></div>
+</div>
+<div class="card"><strong>बिल के सामान</strong><div id="cartList" class="empty">अभी कोई सामान नहीं जोड़ा गया</div><div class="total" id="cartTotal">₹0</div>
+<label>ग्राहक का नाम (वैकल्पिक)</label><input id="customer" placeholder="ग्राहक का नाम">
+<label>भुगतान</label><select id="payment"><option value="cash">नकद / UPI पूरा भुगतान</option><option value="credit">उधार</option></select>
+<button class="primary" onclick="checkout()">बिल पूरा करें</button></div>
+</section>
+
+<section id="sales" class="panel">
+<h2>बिक्री का रिकॉर्ड</h2><div class="card"><div id="salesList"></div></div>
+</section>
+
+<section id="khata" class="panel">
+<h2>उधार खाता</h2><div class="card"><div class="muted">कुल बकाया</div><div class="metric" id="creditTotal">₹0</div></div>
+<div class="card"><div id="creditList"></div></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="show('home')"><span class="ico">⌂</span>होम</button>
+<button data-tab="products" onclick="show('products')"><span class="ico">▦</span>सामान</button>
+<button data-tab="billing" onclick="show('billing')"><span class="ico">＋</span>बिलिंग</button>
+<button data-tab="sales" onclick="show('sales')"><span class="ico">▤</span>बिक्री</button>
+<button data-tab="khata" onclick="show('khata')"><span class="ico">₹</span>उधार</button>
+</nav>
+<script>
+const KEY='dukaansetu_v1_data';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[]}');
+let cart=[];
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));render()}
+function addProduct(){
+ let name=document.getElementById('pname').value.trim(),cost=+pcost.value,price=+pprice.value,qty=+pqty.value,min=+pmin.value;
+ if(!name||price<=0||qty<0||cost<0){alert('नाम, सही बिक्री कीमत और मात्रा भरें।');return}
+ db.products.push({id:Date.now(),name,cost,price,qty,min});pname.value='';pcost.value='';pprice.value='';pqty.value='';pmin.value=3;save();
+}
+function deleteProduct(id){if(confirm('यह सामान हटाएँ?')){db.products=db.products.filter(p=>p.id!==id);save()}}
+function addToCart(){
+ let id=+billProduct.value,qty=+billQty.value,p=db.products.find(x=>x.id===id);
+ if(!p){alert('पहले सामान जोड़ें।');return} if(qty<1||qty>p.qty){alert('मात्रा उपलब्ध स्टॉक से ज्यादा है।');return}
+ let line=cart.find(x=>x.id===id);if(line){if(line.qty+qty>p.qty){alert('इतना स्टॉक उपलब्ध नहीं है।');return}line.qty+=qty}else cart.push({id,name:p.name,price:p.price,cost:p.cost,qty});
+ billQty.value=1;renderCart();
+}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);renderCart()}
+function renderCart(){
+ let el=document.getElementById('cartList');if(!cart.length){el.className='empty';el.textContent='अभी कोई सामान नहीं जोड़ा गया'}else{el.className='';el.innerHTML=cart.map(x=>`<div class="item"><div><strong>${esc(x.name)}</strong><span class="muted">${x.qty} × ${money(x.price)}</span></div><div>${money(x.qty*x.price)} <button class="smallbtn" onclick="removeCart(${x.id})">×</button></div></div>`).join('')}
+ document.getElementById('cartTotal').textContent=money(cart.reduce((s,x)=>s+x.qty*x.price,0));
+}
+function checkout(){
+ if(!cart.length){alert('बिल में सामान जोड़ें।');return}
+ let total=cart.reduce((s,x)=>s+x.qty*x.price,0),credit=payment.value==='credit';
+ for(let x of cart){let p=db.products.find(p=>p.id===x.id);if(!p||p.qty<x.qty){alert('स्टॉक बदल गया है। बिल दोबारा बनाएँ।');return}}
+ cart.forEach(x=>{let p=db.products.find(p=>p.id===x.id);p.qty-=x.qty});
+ db.sales.unshift({id:Date.now(),date:new Date().toISOString(),items:cart.map(x=>({...x})),total,customer:customer.value.trim(),credit});
+ let sale=db.sales[0];cart=[];customer.value='';payment.value='cash';save();alert('बिल सेव हो गया। कुल: '+money(total));show('sales');
+}
+function render(){
+ let today=new Date().toDateString(),todays=db.sales.filter(s=>new Date(s.date).toDateString()===today);
+ todaySale.textContent=money(todays.reduce((a,s)=>a+s.total,0));todayBills.textContent=todays.length;productCount.textContent=db.products.length;
+ let low=db.products.filter(p=>p.qty<=p.min);lowStock.textContent=low.length;
+ lowList.innerHTML=low.length?'<div class="card"><strong>⚠️ कम स्टॉक वाले सामान</strong>'+low.map(p=>`<div class="item"><span>${esc(p.name)}</span><span class="pill">${p.qty} बचे</span></div>`).join('')+'</div>':'';
+ productList.innerHTML=db.products.length?db.products.map(p=>`<div class="item"><div><strong>${esc(p.name)}</strong><span class="muted">खरीद ${money(p.cost)} · बिक्री ${money(p.price)}</span></div><div style="text-align:right"><strong>${p.qty} नग</strong><button class="danger" onclick="deleteProduct(${p.id})">हटाएँ</button></div></div>`).join(''):'<div class="empty">अभी सामान नहीं है। ऊपर से पहला सामान जोड़ें।</div>';
+ billProduct.innerHTML=db.products.length?db.products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${money(p.price)} · स्टॉक ${p.qty}</option>`).join(''):'<option value="">पहले सामान जोड़ें</option>';
+ salesList.innerHTML=db.sales.length?db.sales.map(s=>`<div class="item"><div><strong>${esc(s.customer||'बिना नाम का ग्राहक')}</strong><span class="muted">${new Date(s.date).toLocaleString('hi-IN')} · ${s.items.length} सामान · ${s.credit?'उधार':'भुगतान'}</span></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">अभी कोई बिक्री नहीं हुई।</div>';
+ let credits=db.sales.filter(s=>s.credit),sum=credits.reduce((a,s)=>a+s.total,0);creditTotal.textContent=money(sum);
+ creditList.innerHTML=credits.length?credits.map(s=>`<div class="item"><div><strong>${esc(s.customer||'नाम दर्ज नहीं')}</strong><span class="muted">${new Date(s.date).toLocaleDateString('hi-IN')}</span></div><strong>${money(s.total)}</strong></div>`).join(''):'<div class="empty">अभी कोई उधार दर्ज नहीं है।</div>';
+ renderCart();
+}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
